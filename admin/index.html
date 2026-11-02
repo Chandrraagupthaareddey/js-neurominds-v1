@@ -149,6 +149,12 @@
 
         if (hasSession()) hide(); // returning user: never flash the sign-in screen
 
+        // Keep our name in the browser tab (the CMS rewrites document.title with its own).
+        var titleEl = document.querySelector('title');
+        function fixTitle() { if (/sveltia/i.test(document.title)) document.title = document.title.replace(/Sveltia CMS/gi, 'JS Neurominds Admin'); }
+        if (titleEl) new MutationObserver(fixTitle).observe(titleEl, { childList: true, characterData: true, subtree: true });
+        setInterval(fixTitle, 1000);
+
         // The gateway popup posts Decap/Sveltia's success message to this window.
         window.addEventListener('message', function (e) {
           if (e.origin !== GATEWAY || typeof e.data !== 'string') return;
