@@ -4,6 +4,7 @@
 
 ### Admin
 - **Branded sign-in screen.** admin.neurominds.in now opens on a JS Neurominds screen with a single **Continue with Google** button (no "Sveltia CMS" title, no GitHub button). The button drives the CMS's existing Google OAuth flow via the gateway; the screen disappears automatically once signed in, and users with a live session never see it.
+- Sign-in gateway moves to **auth.neurominds.in** (Worker custom domain in the clinic's Cloudflare account) so Google's consent screen shows the clinic's domain, and later the app name once verified.
 - New transparent-background logo (`assets/brand/logo-transparent.{png,webp}`) for dark surfaces.
 
 ## 2.2.0 — 2026-11-02 — Own booking + payments (disabled by default), single CTA, compact footer

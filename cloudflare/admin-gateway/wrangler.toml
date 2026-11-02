@@ -5,19 +5,18 @@ name = "jsnm-admin-gateway"
 main = "src/index.js"
 compatibility_date = "2025-01-01"
 
-# The gateway runs on its free workers.dev address:
-#   https://jsnm-admin-gateway.<your-subdomain>.workers.dev
-# (admin.neurominds.in keeps serving the CMS UI from Cloudflare Pages.)
-# If the neurominds.in DNS zone is ever moved into this Cloudflare account, you can
-# instead give the Worker the hostname directly:
-# routes = [{ pattern = "admin.neurominds.in", custom_domain = true, zone_name = "neurominds.in" }]
-workers_dev = true
+# Deployed into the Cloudflare account that owns neurominds.in (jsneurominds5), on its own
+# hostname. Cloudflare creates the DNS record + certificate automatically (free).
+# admin.neurominds.in keeps serving the CMS UI from Cloudflare Pages.
+account_id = "e8ec6d388bd676620cdf0c110f7cd5d2"
+routes = [{ pattern = "auth.neurominds.in", custom_domain = true }]
+workers_dev = false
 
 [vars]
 GITHUB_REPO = "Chandrraagupthaareddey/js-neurominds-v1"
 ADMIN_UI_ORIGIN = "https://neurominds.in/admin"
 ADMIN_PUBLIC_URL = "https://admin.neurominds.in"
-ALLOWED_ORIGINS = "https://admin.neurominds.in,https://neurominds.in,https://jsnm-admin-gateway.tcgr-8553665381.workers.dev"
+ALLOWED_ORIGINS = "https://admin.neurominds.in,https://neurominds.in,https://auth.neurominds.in"
 SESSION_HOURS = "12"
 # Roles — edit these lists to add/remove people (then `npx wrangler deploy`).
 SUPER_ADMIN_EMAILS = "tcgr.8553665381@gmail.com"
