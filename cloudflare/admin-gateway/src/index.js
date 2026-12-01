@@ -32,6 +32,12 @@ const DEFAULT_SUPER_ONLY = [
   'shared/'
 ];
 
+// Exceptions to the list above: editors (admin role) may upload / replace / remove IMAGES in the
+// media folder (the CMS writes photos there). Safe types only — no svg/html/js.
+const ADMIN_MEDIA_PREFIX = 'public-site/assets/img/';
+const ADMIN_MEDIA_EXT = /\.(png|jpe?g|webp|gif|avif)$/i;
+const isAdminMediaPath = (p) => p.startsWith(ADMIN_MEDIA_PREFIX) && !p.slice(ADMIN_MEDIA_PREFIX.length).includes('..') && ADMIN_MEDIA_EXT.test(p);
+
 const GITHUB_API = 'https://api.github.com';
 
 export default {
@@ -365,6 +371,7 @@ async function deniedPaths(session, env, url, method, bodyText, repo) {
 
   const denied = [];
   for (const p of touched) {
+    if (isAdminMediaPath(p)) continue;
     if (protectedPrefixes.some((pre) => p === pre || p.startsWith(pre))) denied.push(p);
   }
   return denied;

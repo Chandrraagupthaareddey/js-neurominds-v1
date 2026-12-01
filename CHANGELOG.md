@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.0 — 2026-12-01
+
+### Fixed
+- **Editors could not save photos.** The admin writes uploaded images to `public-site/assets/img/`, which the gateway blocked for the editor role (403), so any edit that included a picture silently failed. Editors may now add/replace/remove images (png, jpg, webp, gif, avif) in that folder only; site code and everything else under `public-site/` stays protected. Text edits were never affected.
+
+### Added
+- **Change notifications.** After every content or image save, the owner, the editor and the maintainer receive an email with a field-by-field old → new report, a LIVE / pending / BUILD FAILED status (verified against Cloudflare and the live page) and a PDF copy; PDFs are archived in Drive and each change is logged in a Google Sheet. GitHub Action + Apps Script `ChangeNotifyService.gs`; see `docs/CHANGE_NOTIFICATIONS.md`.
+
 ## 2.3.0 — 2026-11-02
 
 ### Admin

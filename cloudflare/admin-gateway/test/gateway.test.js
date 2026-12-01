@@ -60,3 +60,16 @@ test('other repositories are blocked', async () => {
   const r = await worker.fetch(req('/gh/api/v3/repos/someone/else/contents/x', { headers: { authorization: 'token ' + t } }), env);
   assert.equal(r.status, 403);
 });
+
+test('admin role may upload images to the media folder, but nothing else under public-site/', async () => {
+  const admin = await mint('admin@example.com', 'admin');
+  const commit = (path) => JSON.stringify({ query: 'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }',
+    variables: { input: { fileChanges: { additions: [{ path, contents: 'e30=' }] } } } });
+  const send = (path) => worker.fetch(req('/gh/api/graphql', { method: 'POST', headers: { authorization: 'bearer ' + admin, 'content-type': 'application/json' }, body: commit(path) }), env);
+  assert.notEqual((await send('public-site/assets/img/doctors/dr-jayapriya.webp')).status, 403, 'photo upload allowed');
+  assert.notEqual((await send('public-site/assets/img/blog/new-post.jpg')).status, 403, 'jpg allowed');
+  assert.equal((await send('public-site/assets/img/evil.svg')).status, 403, 'svg (can carry script) still blocked');
+  assert.equal((await send('public-site/assets/js/app.js')).status, 403, 'site code still blocked');
+  assert.equal((await send('public-site/assets/img/../js/app.js')).status, 403, 'path traversal blocked');
+  assert.equal((await send('public-site/booking.html')).status, 403, 'html pages still blocked');
+});

@@ -41,6 +41,7 @@ var Router = {
       case 'submitBooking': return Utils.json(BookingService.submitBooking(payload));
       case 'submitLabRequest': return Utils.json(LabService.submitLabRequest(payload));
       case 'submitFeedback': return Utils.json(FeedbackService.submitFeedback(payload));
+      case 'notifyContentChange': return Utils.json(ChangeNotifyService.send(payload)); // secret-protected, see ChangeNotifyService.gs
       default: return Utils.fail('Unknown action: ' + action, 'UNKNOWN_ACTION');
     }
   }

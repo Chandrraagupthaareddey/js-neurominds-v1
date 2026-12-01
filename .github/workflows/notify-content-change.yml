@@ -1,0 +1,54 @@
+# Emails a change report (HTML + PDF) whenever website content or images change on main:
+#   - the clinic owner, the editor who saved it, and the maintainer
+#   - says whether the change is LIVE on neurominds.in, still pending, or the build FAILED
+# Free: GitHub Actions minutes + the clinic's own Gmail quota (via the Apps Script web app).
+# Setup (one time, ~5 min): docs/CHANGE_NOTIFICATIONS.md  → needs repo secrets NOTIFY_URL + NOTIFY_SECRET.
+name: Notify content change
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'content/**'
+      - 'public-site/assets/img/**'
+  workflow_dispatch:
+    inputs:
+      from:
+        description: 'Report changes after this commit (blank = last commit only)'
+        required: false
+      to:
+        description: 'Up to this commit (blank = latest)'
+        required: false
+
+# One report at a time, in order — never cancel a pending report.
+concurrency:
+  group: notify-content-change
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  checks: read
+  statuses: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build report, wait for the site to go live, send email
+        env:
+          NOTIFY_URL: ${{ secrets.NOTIFY_URL }}
+          NOTIFY_SECRET: ${{ secrets.NOTIFY_SECRET }}
+          # Extra recipients (comma separated). Owner + maintainer + the editor are always included.
+          NOTIFY_TO: ${{ vars.NOTIFY_TO }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://neurominds.in' }}
+          GITHUB_TOKEN: ${{ github.token }}
+          BEFORE_SHA: ${{ inputs.from || github.event.before }}
+          TO_SHA: ${{ inputs.to || github.sha }}
+        run: node scripts/notify-change.js
