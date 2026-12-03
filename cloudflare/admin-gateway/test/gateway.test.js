@@ -73,3 +73,36 @@ test('admin role may upload images to the media folder, but nothing else under p
   assert.equal((await send('public-site/assets/img/../js/app.js')).status, 403, 'path traversal blocked');
   assert.equal((await send('public-site/booking.html')).status, 403, 'html pages still blocked');
 });
+
+test('/api/publish-status: needs a session; maps the Cloudflare check run to building / live / failed', async () => {
+  const unauth = await worker.fetch(req('/api/publish-status'), env);
+  assert.equal(unauth.status, 401);
+
+  const t = await mint('admin@example.com', 'admin');
+  const realFetch = globalThis.fetch;
+  const withChecks = async (check_runs, ageMin = 1) => {
+    globalThis.fetch = async (u) => {
+      const url = String(u);
+      const body = /check-runs/.test(url) ? { check_runs }
+        : { sha: 'abcdef1234567890', commit: { message: 'Content: update Page Text "home" — by JS Neurominds <js@x.com>', committer: { date: new Date(Date.now() - ageMin * 60000).toISOString() } } };
+      return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+    };
+    const r = await worker.fetch(req('/api/publish-status', { headers: { authorization: 'token ' + t } }), env);
+    return r.json();
+  };
+  try {
+    let j = await withChecks([]);
+    assert.equal(j.state, 'building'); assert.equal(j.sha, 'abcdef1'); assert.equal(j.by, 'JS Neurominds');
+    j = await withChecks([{ name: 'Cloudflare Pages: js-neurominds-v1', status: 'in_progress', app: { slug: 'cloudflare-workers-and-pages' } }]);
+    assert.equal(j.state, 'building');
+    j = await withChecks([{ name: 'Cloudflare Pages: js-neurominds-v1', status: 'completed', conclusion: 'success', output: { title: 'Deployed successfully' }, completed_at: '2026-12-01T08:34:21Z', details_url: 'https://dash.cloudflare.com/x', app: { slug: 'cloudflare-workers-and-pages' } }]);
+    assert.equal(j.state, 'live'); assert.equal(j.detail, 'Deployed successfully');
+    j = await withChecks([{ name: 'Cloudflare Pages: js-neurominds-v1', status: 'completed', conclusion: 'failure', output: { title: 'Build failed' }, app: { slug: 'cloudflare-workers-and-pages' } }]);
+    assert.equal(j.state, 'failed');
+    // a failing ADMIN build must not mark the public site failed
+    j = await withChecks([{ name: 'Cloudflare Pages: jsnm-admin-v1', status: 'completed', conclusion: 'failure', app: { slug: 'cloudflare-workers-and-pages' } }]);
+    assert.equal(j.state, 'building');
+    j = await withChecks([], 60);
+    assert.equal(j.state, 'unknown', 'old commit with no build status is not reported as building forever');
+  } finally { globalThis.fetch = realFetch; }
+});

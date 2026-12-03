@@ -25,29 +25,32 @@ function el(html) {
 
 // Clean URLs: Cloudflare Pages (and Vite dev/preview) serve /about for about.html.
 
-/* ---------------- Theme (light / dark / system) ---------------- */
-const THEME_KEY = 'jsnm_theme';
+/* ---------------- Theme (light / dark / system) ----------------
+ * Light is the default for everyone. The visitor can switch with the header toggle
+ * (light → dark → system); the choice is remembered in this browser.
+ * New key (v2) so earlier "system" values saved by the old default don't keep dark mode on. */
+const THEME_KEY = 'jsnm_theme_v2';
+const THEMES = ['light', 'dark', 'system'];
 function getStoredTheme() {
-  try { return localStorage.getItem(THEME_KEY) || 'system'; } catch (e) { return 'system'; }
+  try { const v = localStorage.getItem(THEME_KEY); return THEMES.includes(v) ? v : 'light'; } catch (e) { return 'light'; }
 }
-function applyTheme(mode) {
-  const root = document.documentElement;
-  if (mode === 'system') root.removeAttribute('data-theme');
-  else root.setAttribute('data-theme', mode);
+function applyTheme(mode, save = true) {
+  document.documentElement.setAttribute('data-theme', mode);
+  if (!save) return;
   try { localStorage.setItem(THEME_KEY, mode); } catch (e) { /* ignore */ }
 }
-// Apply as early as possible to avoid a flash.
-applyTheme(getStoredTheme());
+// Apply as early as possible to avoid a flash (don't write storage until the visitor chooses).
+applyTheme(getStoredTheme(), false);
 
 function wireThemeToggle(btn) {
   if (!btn || btn.dataset.wired) return;
   btn.dataset.wired = '1';
-  const order = ['system', 'light', 'dark'];
+  const order = ['light', 'dark', 'system'];
   const icons = { system: '🖥', light: '☀', dark: '🌙' };
   const labels = { system: 'System theme', light: 'Light theme', dark: 'Dark theme' };
   const paint = () => {
     const cur = getStoredTheme();
-    btn.textContent = icons[cur] || '🖥';
+    btn.textContent = icons[cur] || '☀';
     btn.setAttribute('aria-label', labels[cur] || 'Theme');
     btn.setAttribute('title', labels[cur] || 'Theme');
   };

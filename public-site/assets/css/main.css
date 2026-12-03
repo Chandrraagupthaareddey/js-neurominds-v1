@@ -152,8 +152,8 @@ strong{color:var(--ink-800); font-weight:600;}
 
 /* =====================================================================
    Theme layer — light (default), dark, and system.
-   app.js sets data-theme="light|dark" on <html>; "system" removes the attr
-   and defers to prefers-color-scheme. Brand accent hues are preserved; only
+   app.js sets data-theme="light|dark|system" on <html>; "system" defers to
+   prefers-color-scheme. With no attribute (before JS runs) the page is light. Brand accent hues are preserved; only
    canvas/surface/ink/line tokens are remapped for contrast and calm at night.
    ===================================================================== */
 :root{ color-scheme: light; }
@@ -176,7 +176,7 @@ strong{color:var(--ink-800); font-weight:600;}
   --shadow-lg:0 20px 50px rgba(0,0,0,.55), 0 6px 16px rgba(0,0,0,.4);
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
+  :root[data-theme="system"]{
     color-scheme: dark;
     --canvas:#0b1622; --canvas-2:#0f1d2c; --surface:#13212f; --surface-2:#16273a;
     --line:#23344a; --line-cool:#23344a;

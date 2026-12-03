@@ -212,6 +212,8 @@ export function applyHead(html, meta) {
   html = setTag(html, /<meta name="twitter:card"[^>]*>/i, `<meta name="twitter:card" content="summary_large_image" />`, true);
   html = setTag(html, /<meta name="twitter:image"[^>]*>/i, `<meta name="twitter:image" content="${image}" />`, true);
   // Installable web app (PWA) tags — manifest + iOS home-screen behaviour.
+  // Theme: light by default; honour a saved dark/system choice before first paint (no flash).
+  if (!/jsnm_theme_v2/.test(html)) html = html.replace(/<\/head>/i, `  <script>try{var t=localStorage.getItem('jsnm_theme_v2');document.documentElement.setAttribute('data-theme',t==='dark'||t==='system'?t:'light')}catch(e){document.documentElement.setAttribute('data-theme','light')}</script>\n</head>`);
   if (!/rel="manifest"/.test(html)) html = html.replace(/<\/head>/i, `  <link rel="manifest" href="/site.webmanifest" />\n</head>`);
   if (!/apple-mobile-web-app-capable/.test(html)) {
     html = html.replace(/<\/head>/i, `  <meta name="apple-mobile-web-app-capable" content="yes" />\n  <meta name="mobile-web-app-capable" content="yes" />\n  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />\n  <meta name="apple-mobile-web-app-title" content="${esc(CLINIC_CONFIG.clinic_short || 'JS Neurominds')}" />\n  <meta name="application-name" content="${esc(CLINIC_CONFIG.clinic_short || 'JS Neurominds')}" />\n</head>`);

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.5.0 — 2026-12-03
+
+### Changed
+- **Light theme is now the default** for every visitor (previously it followed the visitor's device, so many saw dark). The header toggle still switches light → dark → system, and a saved choice is remembered. A tiny early script prevents a dark/white flash.
+- **Contact page: one card instead of two.** Address, hours, phone, email, the three actions (Call, WhatsApp, Directions) and the map now appear once, side by side; far less scrolling.
+
+### Added
+- **Publish progress in the admin.** A pill at the bottom-right shows *Publishing your change…* → *Live on the website* or *Publish failed* (with a build-log link), using the Cloudflare Pages status GitHub records for the latest change. New gateway endpoint `/api/publish-status` (signed-in users only).
+
+### Fixed
+- Change-report emails can no longer say LIVE on a timer alone: for edits with no visible text to check, LIVE now requires Cloudflare's own success signal; otherwise the email says it could not be confirmed.
+
 ## 2.4.0 — 2026-12-01
 
 ### Fixed

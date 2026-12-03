@@ -401,3 +401,12 @@ body.footer-in-view .install-banner{transform:translateY(120%); opacity:0;}
 .pay-method--qr img{border-radius:var(--r-md); border:1px solid var(--line); background:#fff; padding:8px; max-width:100%; height:auto;}
 .link-btn{background:none; border:0; color:var(--primary); text-decoration:underline; cursor:pointer; font:inherit; padding:0;}
 .notice--info{background:var(--info-bg,var(--canvas-2)); border-color:var(--line);}
+
+/* Contact page — single card: details + actions on the left, map on the right (stacked on phones). */
+.contact-grid{display:grid; grid-template-columns:1fr; gap:var(--sp-5); align-items:stretch;}
+.contact-info p{margin:0 0 var(--sp-2);}
+.contact-actions{display:flex; flex-wrap:wrap; gap:var(--sp-2); margin-top:var(--sp-4);}
+.contact-map{display:block; width:100%; min-height:240px; border:0; border-radius:var(--r-md); background:var(--canvas-2);}
+.contact-map--link{display:grid; place-items:center; text-align:center; text-decoration:none; color:var(--ink-500); font-size:2rem;}
+.contact-map__label{font-size:var(--fs-sm);}
+@media(min-width:820px){ .contact-grid{grid-template-columns:1.05fr 1fr;} .contact-map{min-height:100%;} }

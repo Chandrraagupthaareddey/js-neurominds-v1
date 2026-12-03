@@ -23,6 +23,10 @@ Admin "Save" → commit on GitHub → Cloudflare rebuilds the site (≈2 min)
 
 If the build fails the email says so in red — the old version is still on the site and nothing is lost.
 
+## In the admin
+
+A small pill at the bottom-right of admin.neurominds.in shows the same status live: orange *Publishing your change…*, green *Live on the website*, red *Publish failed* (click it to refresh; the red one links to the build log). It needs no setup beyond deploying the gateway.
+
 ## One-time setup (≈5 minutes)
 
 1. **Apps Script** (signed in as the clinic account, `jsneurominds5@gmail.com`): open the project that holds `gas-public-api` and copy in the new file `ChangeNotifyService.gs` plus the updated `Router.gs` (one new `case 'notifyContentChange'` line). 

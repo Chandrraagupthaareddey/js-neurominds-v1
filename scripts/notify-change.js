@@ -120,12 +120,14 @@ export async function waitUntilLive(commits, { timeoutMs = 12 * 60000, intervalM
     if (last.state === 'success' && !cfSuccessAt) cfSuccessAt = Date.now();
     let verified = true;
     for (const [path, vals] of targets) { if (!(await liveHasText(SITE_URL + path, vals))) { verified = false; break; } }
+    // LIVE needs proof: the new text visible on the page, or (for settings with nothing to look for)
+    // Cloudflare's own success signal. A timer alone never counts.
     const cfDone = last.state === 'success' || last.state === 'none';
-    if (cfDone && verified && (targets.size || last.state === 'success' || Date.now() - started > 4 * 60000)) {
+    if (verified && (targets.size ? cfDone : last.state === 'success')) {
       return { state: 'live', detail: targets.size ? `Verified: the new text is showing on ${[...targets.keys()].map((p) => SITE_URL + p).join(', ')}.` : last.state === 'success' ? 'Cloudflare Pages finished publishing this change.' : 'Settings are applied in the next site build (no visible text to check).', checkedAt: new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC' };
     }
     if (Date.now() - started > timeoutMs) {
-      return { state: last.state === 'success' ? 'pending' : 'pending', detail: last.state === 'pending' ? 'Cloudflare is still building. Check again in a few minutes.' : 'The website did not show the new text within 12 minutes (it may be cached). Please refresh in a few minutes; if it is still old, reply to this email.', checkedAt: new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC' };
+      return { state: 'pending', detail: last.state === 'pending' ? 'Cloudflare is still building. Check again in a few minutes.' : last.state === 'none' && !targets.size ? 'Could not confirm automatically (no Cloudflare status yet). Check the Cloudflare Deployments page.' : 'The website did not show the new text within 12 minutes (it may be cached). Please refresh in a few minutes; if it is still old, reply to this email.', checkedAt: new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC' };
     }
     await sleep(intervalMs);
   }

@@ -21,18 +21,17 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <main id="main">
-    <section class="section"><div class="container container--prose">
+    <section class="section"><div class="container">
       <div class="section-head" data-reveal><p class="eyebrow" data-copy="eyebrow">Get in touch</p><h1 data-copy="title">Contact us</h1><p class="lede" data-copy="lede">We're here to help. Call, message, or visit — whatever feels easiest.</p></div>
       <div class="card" id="contact-card" data-reveal="2" style="box-shadow:var(--shadow-md)"></div>
-      <div id="map-card" data-reveal="2" style="margin-top:var(--sp-6)"></div>
     </div></section>
   </main>
   <script type="module">
     import { mountShell } from '/assets/js/app.js';
     import '/assets/js/feedback.js';
-    import { applyPageCopy, hydrateMapCard } from '/assets/js/pages.js';
+    import { applyPageCopy } from '/assets/js/pages.js';
     import { renderContact } from '/assets/js/static.js';
-    (async () => { const cfg = await mountShell(); renderContact(cfg); hydrateMapCard('#map-card'); await applyPageCopy('contact'); })();
+    (async () => { const cfg = await mountShell(); renderContact(cfg); await applyPageCopy('contact'); })();
   </script>
 </body>
 </html>

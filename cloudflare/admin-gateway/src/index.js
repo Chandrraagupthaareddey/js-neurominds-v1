@@ -52,6 +52,7 @@ export default {
       if (path === '/callback') return googleCallback(request, env, url);
       if (path === '/logout') return logout(url);
       if (path === '/api/me') return cors(request, env, await whoAmI(request, env));
+      if (path === '/api/publish-status') return cors(request, env, await publishStatus(request, env));
       if (path.startsWith('/gh/')) return cors(request, env, await proxyGitHub(request, env, url));
       if (path === '/healthz') {
         return json({
@@ -272,6 +273,41 @@ async function whoAmI(request, env) {
 }
 
 /* ------------------------------------------------------- GitHub proxy */
+/**
+ * GET /api/publish-status — "is my latest change live yet?" for the admin's status pill.
+ * Looks at the newest commit on main and the Cloudflare Pages check run GitHub shows for it:
+ *   building (no check yet / in progress) → live (deployed) | failed (build error).
+ */
+async function publishStatus(request, env) {
+  const session = await verifyToken(sessionFromRequest(request), env);
+  if (!session) return json({ message: 'Not signed in.' }, 401);
+  if (!env.GITHUB_TOKEN) return json({ state: 'unknown', message: 'GITHUB_TOKEN is not configured on the Worker.' });
+  const repo = env.GITHUB_REPO;
+  const gh = async (p) => {
+    const res = await fetch(`${GITHUB_API}/repos/${repo}/${p}`, { headers: { accept: 'application/vnd.github+json', authorization: `Bearer ${env.GITHUB_TOKEN}`, 'user-agent': 'jsnm-admin-gateway' } });
+    return res.ok ? res.json() : null;
+  };
+  const head = await gh('commits/main');
+  if (!head || !head.sha) return json({ state: 'unknown', message: 'Could not read the latest change from GitHub.' });
+  const checks = await gh(`commits/${head.sha}/check-runs?per_page=50`);
+  const run = ((checks && checks.check_runs) || []).find((c) => /cloudflare|pages/i.test(`${c.name} ${(c.app && c.app.slug) || ''}`) && !/admin/i.test(c.name));
+  const committedAt = (head.commit && head.commit.committer && head.commit.committer.date) || '';
+  const message = String((head.commit && head.commit.message) || '').split('\n')[0];
+  const by = (message.match(/—\s*by\s+(.+?)\s*(?:<[^>]*>)?\s*$/) || [])[1] || '';
+  let state; let detail = '';
+  if (!run) {
+    const ageMs = committedAt ? Date.now() - Date.parse(committedAt) : 0;
+    state = ageMs < 12 * 60000 ? 'building' : 'unknown';
+    detail = state === 'building' ? 'Waiting for Cloudflare to finish building.' : 'No build status found for the latest change.';
+  } else if (run.status !== 'completed') { state = 'building'; detail = 'Cloudflare is building the site.'; }
+  else if (/^(success|neutral|skipped)$/i.test(run.conclusion || '')) { state = 'live'; detail = (run.output && run.output.title) || 'Deployed successfully'; }
+  else { state = 'failed'; detail = (run.output && run.output.title) || 'The build failed'; }
+  return json({
+    state, detail, sha: head.sha.slice(0, 7), message, by, committed_at: committedAt,
+    finished_at: (run && run.completed_at) || '', log_url: (run && run.details_url) || '', checked_at: new Date().toISOString()
+  }, 200, { 'cache-control': 'no-store' });
+}
+
 async function proxyGitHub(request, env, url) {
   const session = await verifyToken(sessionFromRequest(request), env);
   if (!session) return json({ message: 'Not signed in. Please sign in with Google.', documentation_url: '' }, 401);

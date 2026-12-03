@@ -48,7 +48,7 @@ export function themeToggleHtml(mode) {
   // Static markup; app.js attaches behaviour. "mode" is only known in the browser.
   const icons = { system: '🖥', light: '☀', dark: '🌙' };
   const labels = { system: 'System theme', light: 'Light theme', dark: 'Dark theme' };
-  const m = icons[mode] ? mode : 'system';
+  const m = icons[mode] ? mode : 'light'; // light is the site default
   return `<button class="theme-toggle" type="button" aria-label="${labels[m]}" title="${labels[m]}" data-theme-toggle>${icons[m]}</button>`;
 }
 
